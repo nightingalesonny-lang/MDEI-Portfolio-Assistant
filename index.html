@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sonny Nightingale — Ask Me Anything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #160a0f;
+    --bg-deep: #0f070a;
+    --panel: #23111a;
+    --panel-2: #2c1520;
+    --bubble-bot: #2c1520;
+    --bubble-user: #f2e6d8;
+    --gold: #f0b93e;
+    --gold-dim: #8a6a24;
+    --red: #c1443c;
+    --ink: #f5eae0;
+    --ink-muted: #b79c92;
+    --line: rgba(240,185,62,0.25);
+    --radius: 14px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+    background: radial-gradient(ellipse at top, #241019 0%, var(--bg-deep) 70%);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    min-height: 100vh;
+  }
+
+  body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 20px 16px 40px;
+  }
+
+  .mono{ font-family:'Space Mono', monospace; letter-spacing: 0.04em; }
+
+  /* ---------- MARQUEE HEADER ---------- */
+  .marquee{
+    width:100%;
+    max-width: 720px;
+    position:relative;
+    padding: 26px 22px 22px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #2c1520, #1c0d13);
+    box-shadow: 0 0 0 1px var(--line), 0 20px 50px -20px rgba(0,0,0,0.7);
+    text-align:center;
+    overflow:hidden;
+  }
+
+  .bulb-row{
+    position:absolute;
+    left:10px; right:10px;
+    display:flex;
+    justify-content:space-between;
+  }
+  .bulb-row.top{ top:8px; }
+  .bulb-row.bottom{ bottom:8px; }
+
+  .bulb{
+    width:7px; height:7px;
+    border-radius:50%;
+    background: var(--gold-dim);
+    box-shadow: 0 0 3px rgba(240,185,62,0.2);
+    animation: chase 1.6s infinite;
+  }
+
+  @keyframes chase{
+    0%, 100%{ background: var(--gold-dim); box-shadow: 0 0 3px rgba(240,185,62,0.15); }
+    50%{ background: var(--gold); box-shadow: 0 0 8px 2px rgba(240,185,62,0.85); }
+  }
+
+  .eyebrow{
+    font-size: 0.72rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin: 6px 0 4px;
+  }
+
+  h1{
+    font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+    font-size: clamp(2.6rem, 9vw, 4.2rem);
+    letter-spacing: 0.05em;
+    margin: 0;
+    line-height: 0.95;
+    color: var(--ink);
+    text-shadow: 0 0 18px rgba(240,185,62,0.25);
+  }
+
+  .subtitle{
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    margin: 8px 0 0;
+  }
+
+  .subtitle strong{ color: var(--ink); font-weight:600; }
+
+  .tagline{
+    margin-top: 14px;
+    display:inline-block;
+    padding: 6px 14px;
+    border: 1px dashed var(--line);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--gold);
+  }
+
+  /* ---------- APP / CHAT ---------- */
+  .app{
+    width:100%;
+    max-width: 720px;
+    margin-top: 18px;
+    background: var(--panel);
+    border-radius: 18px;
+    box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px rgba(0,0,0,0.8);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    height: min(620px, 72vh);
+  }
+
+  .chat-window{
+    flex:1;
+    overflow-y:auto;
+    padding: 20px 18px 8px;
+    display:flex;
+    flex-direction:column;
+    gap: 14px;
+  }
+
+  .chat-window::-webkit-scrollbar{ width:8px; }
+  .chat-window::-webkit-scrollbar-thumb{ background: var(--gold-dim); border-radius: 8px; }
+  .chat-window::-webkit-scrollbar-track{ background: transparent; }
+
+  .msg{
+    max-width: 84%;
+    animation: rise 0.35s ease;
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(8px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .msg .who{
+    font-family:'Space Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+    opacity: 0.65;
+  }
+
+  /* Bot bubble = little marquee card */
+  .msg.bot{ align-self:flex-start; }
+  .msg.bot .bubble{
+    background: var(--bubble-bot);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .msg.bot .bubble p{ margin: 0 0 8px; }
+  .msg.bot .bubble p:last-child{ margin-bottom:0; }
+  .msg.bot .bubble b{ color: var(--gold); font-weight:600; }
+
+  /* User bubble = torn ticket stub */
+  .msg.user{ align-self:flex-end; }
+  .msg.user .who{ text-align:right; }
+  .msg.user .bubble{
+    position:relative;
+    background: var(--bubble-user);
+    color: #241019;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    line-height:1.4;
+    border-radius: 4px;
+    background-image:
+      radial-gradient(circle at 0 50%, var(--panel) 6px, transparent 6.5px),
+      radial-gradient(circle at 100% 50%, var(--panel) 6px, transparent 6.5px);
+  }
+  .msg.user .bubble::after{
+    content:"";
+    position:absolute;
+    top:0; bottom:0; left:14px;
+    border-left: 1px dashed rgba(36,16,25,0.35);
+  }
+
+  /* Typing indicator = chasing marquee bulbs */
+  .typing{
+    display:flex;
+    gap:6px;
+    align-items:center;
+    padding: 14px 16px;
+    background: var(--bubble-bot);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    width: fit-content;
+  }
+  .typing span{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--gold-dim);
+    animation: chase 1s infinite;
+  }
+  .typing span:nth-child(2){ animation-delay: 0.15s; }
+  .typing span:nth-child(3){ animation-delay: 0.3s; }
+
+  /* ---------- SUGGESTED QUESTIONS ---------- */
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 8px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.15));
+  }
+
+  .chip{
+    font-family:'Space Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor:pointer;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+  .chip:hover{
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .chips-secondary{
+    padding-top: 0;
+    border-top: none;
+  }
+  .chips-secondary .chip{
+    background: transparent;
+    border-style: dashed;
+    color: var(--gold);
+  }
+  .chips-secondary .chip:first-child{
+    color: var(--ink);
+    background: var(--panel-2);
+    border-style: solid;
+  }
+  .chips-secondary .chip:hover{
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #241019;
+  }
+
+  .chips-tech{
+    padding-top: 0;
+    border-top: none;
+  }
+  .chips-tech .chip{
+    background: transparent;
+    border-style: dashed;
+    border-color: rgba(120,190,200,0.35);
+    color: #7fd3d9;
+  }
+  .chips-tech .chip:first-child{
+    color: var(--ink);
+    background: var(--panel-2);
+    border-style: solid;
+    border-color: rgba(120,190,200,0.35);
+  }
+  .chips-tech .chip:hover{
+    background: #7fd3d9;
+    border-color: #7fd3d9;
+    color: #0f2b2e;
+  }
+
+  /* ---------- INPUT / BOX OFFICE WINDOW ---------- */
+  .box-office{
+    display:flex;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--bg-deep);
+    border-top: 1px solid var(--line);
+  }
+
+  .box-office input{
+    flex:1;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.95rem;
+    outline:none;
+    transition: border-color 0.15s ease;
+  }
+  .box-office input::placeholder{ color: var(--ink-muted); }
+  .box-office input:focus{ border-color: var(--gold); }
+
+  .box-office button{
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing: 0.08em;
+    font-size: 1rem;
+    background: var(--gold);
+    color: #241019;
+    border:none;
+    padding: 0 22px;
+    border-radius: 10px;
+    cursor:pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .box-office button:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -4px rgba(240,185,62,0.5);
+  }
+  .box-office button:active{ transform: translateY(0); }
+
+  footer{
+    margin-top: 18px;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    text-align:center;
+    max-width: 720px;
+  }
+  footer a{ color: var(--gold); text-decoration:none; }
+  footer a:hover{ text-decoration:underline; }
+
+  @media (prefers-reduced-motion: reduce){
+    .bulb, .typing span{ animation: none !important; }
+    .msg{ animation: none !important; }
+  }
+
+  @media (max-width: 480px){
+    .app{ height: min(560px, 78vh); }
+    .box-office button{ padding: 0 16px; }
+    .msg{ max-width: 92%; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="marquee">
+    <div class="bulb-row top" id="bulbTop"></div>
+    <div class="eyebrow mono">NOW PLAYING</div>
+    <h1>SONNY NIGHTINGALE</h1>
+    <p class="subtitle">Arts Administration &amp; Digital Product — <strong>Toronto, ON</strong></p>
+    <span class="tagline mono">✦ Ask me anything — I'm an interactive résumé ✦</span>
+    <div class="bulb-row bottom" id="bulbBottom"></div>
+  </header>
+
+  <main class="app">
+    <div class="chat-window" id="chatLog">
+      <div class="msg bot">
+        <div class="who mono">Sonny — front of house</div>
+        <div class="bubble">
+          <p>Hi, welcome in — I'm Sonny's AI usher. Think of this as a lobby chat before the show.</p>
+          <p>I can tell you about the kind of roles I'm chasing — on the arts administration side and the digital product/UX side — the projects I've run, what I'm actually good at, and why I think I'd be a strong hire. Pull a question from the ticket stubs below, or just ask.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chips" id="chips">
+      <div class="chip" data-q="What roles are you looking for?">🎭 What roles are you after?</div>
+      <div class="chip" data-q="Tell me about your key projects">🎬 Key projects</div>
+      <div class="chip" data-q="What are your skills?">🎟️ Skills &amp; experience</div>
+      <div class="chip" data-q="Why would you be a good fit for a theatre or arts organization?">🏛️ Why hire you</div>
+      <div class="chip" data-q="How can I get in touch with you?">☎️ Get in touch</div>
+    </div>
+    <div class="chips chips-secondary" id="chipsCompanies">
+      <div class="chip" data-q="What kind of organizations are you targeting?">🎯 Org types I'm after</div>
+      <div class="chip" data-q="Why would you be a good fit at an accessible, community-focused venue?">Accessible community venues</div>
+      <div class="chip" data-q="Why would you be a good fit at a large-scale festival?">Large-scale festivals</div>
+      <div class="chip" data-q="Why would you be a good fit at a family-focused neighbourhood theatre?">Family &amp; neighbourhood theatres</div>
+      <div class="chip" data-q="Why would you be a good fit at a large commercial theatre company?">Large commercial theatres</div>
+      <div class="chip" data-q="Why would you be a good fit at a civic, training-focused theatre?">Civic &amp; training-focused theatres</div>
+    </div>
+    <div class="chips chips-tech" id="chipsTech">
+      <div class="chip" data-q="What tech and product roles are you looking for?">💻 Tech &amp; product roles</div>
+      <div class="chip" data-q="Why would you be a good fit for a Product Coordinator role?">Product Coordinator</div>
+      <div class="chip" data-q="Why would you be a good fit for a Digital Product Manager role?">Digital Product Manager</div>
+      <div class="chip" data-q="Why would you be a good fit for a Digital Producer role?">Digital Producer</div>
+      <div class="chip" data-q="Why would you be a good fit for a project management role?">Project Management</div>
+      <div class="chip" data-q="Tell me about your MDEI degree">MDEI @ Waterloo</div>
+    </div>
+
+    <form class="box-office" id="chatForm" autocomplete="off">
+      <input type="text" id="chatInput" placeholder="Ask about my roles, projects, skills…" />
+      <button type="submit">ASK</button>
+    </form>
+  </main>
+
+  <footer>
+    Every answer here is pulled from Sonny's real résumé and cover letters.
+    Reach out directly at <a href="mailto:nightingalesonny@gmail.com">nightingalesonny@gmail.com</a>.
+  </footer>
+
+<script>
+(function(){
+
+  // build chasing marquee bulbs
+  function buildBulbs(id, count){
+    const row = document.getElementById(id);
+    for(let i=0;i<count;i++){
+      const b = document.createElement('div');
+      b.className = 'bulb';
+      b.style.animationDelay = (i * 0.08) + 's';
+      row.appendChild(b);
+    }
+  }
+  buildBulbs('bulbTop', 18);
+  buildBulbs('bulbBottom', 18);
+
+  const chatLog = document.getElementById('chatLog');
+  const form = document.getElementById('chatForm');
+  const input = document.getElementById('chatInput');
+  const chips = document.getElementById('chips');
+  const chipsCompanies = document.getElementById('chipsCompanies');
+  const chipsTech = document.getElementById('chipsTech');
+
+  // ---------- CONTENT: intents built from Sonny's résumé & cover letters ----------
+  const intents = [
+    {
+      id: 'roles',
+      keywords: ['what roles are you','arts role','looking for a job','interested in','apply','career','opportunity','arts administration role','visitor experience role'],
+      response: `
+        <p>I'm chasing two related tracks right now. On the arts side: <b>Visitor Experience, Front-of-House, and Box Office / Arts Administration</b> roles — theatres, galleries, festivals, production companies, anywhere trying to build a real gathering place for a community. On the digital side: <b>Product Coordinator, Digital Coordinator, Digital Product Manager, Digital Producer</b>, and <b>project management</b> roles.</p>
+        <p>Those aren't as far apart as they sound — I'm currently completing the Master of Digital Experience Innovation (MDEI) at the University of Waterloo, which pairs UX design and digital strategy with the same project-management and stakeholder-coordination muscles I've already been using to run box offices and productions. I love the ten minutes at a box office window where you get to remember someone's name and their usual seat, and I want to bring that same care for the end-to-end experience — whether the "user" is a patron or a product user — into a bigger role.</p>
+      `
+    },
+    {
+      id: 'tech-roles',
+      keywords: ['tech and product roles','tech industry','digital roles','product roles','tech roles','ui/ux','ui ux','digital coordinator','tech role','digital role','product role'],
+      response: `
+        <p>On the digital side, I'm targeting <b>Product Coordinator</b>, <b>Digital Coordinator</b>, <b>Digital Product Manager</b>, <b>Digital Producer</b>, and <b>Project Management</b> roles.</p>
+        <p>I'm building toward this deliberately: I'm currently completing the <b>Master of Digital Experience Innovation (MDEI)</b> at the University of Waterloo's Stratford School of Interaction Design and Business — a professional master's focused on UX design, digital strategy, project management, and business development. It's the formal layer on top of years of already doing this work informally: running budgets, coordinating cross-functional teams, and owning a project from kickoff to opening night.</p>
+        <p>Ask me about a specific role — Product Coordinator, Digital Product Manager, Digital Producer, or Project Management — and I'll walk through exactly how my background maps to it.</p>
+      `
+    },
+    {
+      id: 'product-coordinator',
+      keywords: ['product coordinator','coordinator role'],
+      response: `
+        <p>A Product Coordinator role is basically what I already do behind the scenes at Classic Theatre Cobalt: I'm the person keeping the CRM and ticketing systems (Arts People/Neon One, Zeffy) accurate, coordinating between artists, vendors, and staff, and making sure nothing falls through the cracks across a season of moving parts.</p>
+        <p>That's the coordinator instinct — accurate data, clear communication, and being the connective tissue between the people making the thing and the people using it. I'm formalizing that instinct with MDEI coursework in UX design and digital project workflows at the University of Waterloo.</p>
+      `
+    },
+    {
+      id: 'digital-pm',
+      keywords: ['digital product manager','product manager','pm role'],
+      response: `
+        <p>Product management is about translating what people actually need into something that gets built and shipped on time — and that's the job I've already had, just in a live-events context. As Associate Producer on an independent feature film, I help manage a $20,000+ budget, coordinate a 20+ person cast and crew, and make the trade-off calls that keep a production on schedule.</p>
+        <p>I'm pairing that decision-making experience with formal UX design and digital strategy training through the MDEI program at the University of Waterloo, so I can bring the same ownership to a digital product roadmap that I've already brought to a film production one.</p>
+      `
+    },
+    {
+      id: 'digital-producer',
+      keywords: ['digital producer','producer role'],
+      response: `
+        <p>Producing is producing, whether the deliverable is a stage show or a piece of digital content: someone has to hold the budget, the schedule, and the whole cross-functional team together so the thing actually ships. I've done that as Associate Producer on an indie feature and as Executive Producer running a $60,000+ annual budget and up to three concurrent productions at Victoria College Drama Society.</p>
+        <p>I'm now layering in the digital-specific skills — UX design, digital strategy, content workflows — through the MDEI program at the University of Waterloo, so I can bring that same orchestration to digital production work.</p>
+      `
+    },
+    {
+      id: 'project-management',
+      keywords: ['project management','project manager'],
+      response: `
+        <p>Project management is the throughline of almost everything on my résumé: budgets up to $60,000, schedules for up to three concurrent shows, a 20+ person production team, and a 15+ person volunteer team, all with real deadlines and real stakeholders who needed clear, regular updates.</p>
+        <p>I'm formalizing that experience right now through the Master of Digital Experience Innovation (MDEI) at the University of Waterloo, which has a strong project management and team dynamics component built specifically for digital and creative industries — so I'm learning the vocabulary and tools to apply what I already know how to do in a digital-product context.</p>
+      `
+    },
+    {
+      id: 'projects',
+      keywords: ['project','impact','built','worked on','portfolio','accomplish','achievement','done','produced','managed'],
+      response: `
+        <p>A few things I'm proud of:</p>
+        <p><b>Classic Theatre Cobalt</b> — Marketing &amp; Box Office Manager. I run daily box office and FOH operations, hire and train the cashier/sound/lighting team, manage our CRM and ticketing (Arts People / Neon One, Zeffy), and design marketing campaigns that have reached <b>60,000+ people</b>.</p>
+        <p><b>1+1 Productions</b> — Associate Producer on <i>That Summer</i>, an indie feature filming in Northern Ontario. I manage a $20,000+ budget, coordinate a 20+ person cast and crew, and lead our accessibility and sustainability initiatives (AccessWorks, Disability Screen Office, Ontario Green Screen).</p>
+        <p><b>Victoria College Drama Society</b> — Executive Producer. Ran a $60,000+ annual budget, recruited and trained 15+ volunteers, and kept up to three shows running at once. I also wrote the org's first Code of Conduct.</p>
+        <p><b>Juno Awards</b> (Insight Productions) — Production Assistant coordinating audience and VIP logistics during a live national broadcast.</p>
+      `
+    },
+    {
+      id: 'skills',
+      keywords: ['skill','experience','good at','capable','strength','qualification','background','can you'],
+      response: `
+        <p>The short list: ticketing &amp; CRM systems (Arts People/Neon One, Zeffy), budget management up to $60K, hiring/training/scheduling teams of 15+, and marketing &amp; design work that's reached tens of thousands of people.</p>
+        <p>Underneath that is a lot of frontline hospitality — I was a Starbucks barista who could recall regulars' names and orders for 115+ people in a half hour. That same instinct for remembering people is what I bring to a box office window.</p>
+        <p>I've also gone through accessibility and equity training (AccessWorks, Disability Screen Office, Ontario Green Screen, U of T's Advanced Equity &amp; Inclusivity training) and I stay calm in fast, live environments — broadcasts, opening nights, sold-out houses. And I'm currently adding formal UX design, digital strategy, and project management training through the MDEI program at the University of Waterloo, so the coordination skills I've built running productions now come with the digital-product vocabulary to match.</p>
+      `
+    },
+    {
+      id: 'fit',
+      keywords: ['fit','why hire','why should','why you','right person','company type','theatre','gallery','arts org','cultural','why are you'],
+      response: `
+        <p>Because I've already been doing this job at a smaller scale, not just adjacent to it. I run box office and front-of-house day to day, I train staff on accessibility, and I genuinely believe — not just say — that a lobby should feel like a "third space."</p>
+        <p>As Executive Producer at Victoria College Drama Society, bringing like-minded people together, and giving people who were searching for their place somewhere to land, felt like the actual point of the job. I want to keep doing that at an organization whose whole mission is neighbourhood and inclusivity. I'm an empathetic, outgoing, customer-service-first person who also happens to be very comfortable with budgets, CRMs, and hiring — that combination is rarer than it should be.</p>
+        <p>That's why I'm specifically targeting accessible community venues, large-scale festivals, family-focused neighbourhood theatres, large commercial theatre companies, and civic, training-focused theatres — ask me about any type and I'll tell you exactly how I'd fit there.</p>
+      `
+    },
+    {
+      id: 'education',
+      keywords: ['education','study','studied','degree','university','school','graduate','major','mdei','waterloo'],
+      response: `
+        <p>Honours Bachelor of Arts, Specialist in Cinema Studies, Minor in Political Science — University of Toronto, convocated June 2026.</p>
+        <p>I'm currently pursuing a <b>Master of Digital Experience Innovation (MDEI)</b> at the University of Waterloo's Stratford School of Interaction Design and Business — a professional, project-based master's focused on UX design, digital strategy, project management, leadership, and business development. It's the natural next step: I'm taking the coordination and production skills I've already built running theatre and film projects and pairing them with formal digital-product training.</p>
+        <p>My favourite pieces of undergrad coursework leaned curatorial: I recreated a scene from <i>Superstar: The Karen Carpenter Story</i> using The Sims 4 for a Cult Cinema course (A+), co-presented on nuclear apocalypse imagery in cinema for a fourth-year seminar (A), and curated a gallery project on disability and self-portraiture in modern art (A-). All of it is really the same skill: research, curate, and present something so people actually connect with it.</p>
+      `
+    },
+    {
+      id: 'contact',
+      keywords: ['contact','reach','email','phone','hire me','get in touch','call','resume','cv','linkedin'],
+      response: `
+        <p>I'd love to talk. Email is the fastest way to reach me: <b>nightingalesonny@gmail.com</b>, or by phone at <b>(705) 622-3407</b>.</p>
+        <p>I'm based between Toronto, ON and New Liskeard, ON, and happy to share my full résumé or references on request.</p>
+      `
+    },
+    {
+      id: 'org-types',
+      keywords: ['what kind of organizations','which organizations','organization types','org types','type of company','what type of venue','kind of venues','which venues','target list','dream job','dream venue','where do you want to work','places you want'],
+      response: `
+        <p>There are a few kinds of organizations I'm specifically chasing: <b>accessible community venues</b>, <b>large-scale festivals</b>, <b>family-focused neighbourhood theatres</b>, <b>large commercial theatre companies</b>, and <b>civic, training-focused theatres</b>.</p>
+        <p>They're wildly different in scale — a small heritage incubator versus a festival that pulls in hundreds of thousands of people over a week and a half — but every one of them treats the audience or visitor experience as core to the mission, not an afterthought. That's the kind of organization I want to be the front door for.</p>
+        <p>Ask me about any one of those types and I'll tell you specifically why I think I'd be a strong fit there.</p>
+      `
+    },
+    {
+      id: 'accessible-venue',
+      keywords: ['accessible venue','community venue','accessible and inclusive','third space','barrier-free','accessible community'],
+      response: `
+        <p>An accessible, community-owned venue that treats itself as a public gathering place as much as a stage — a real "third space," in a city where those are getting rare — is exactly the kind of place I want to work.</p>
+        <p>I'm already doing this job at a smaller scale: I run box office, CRM, and front-of-house at Classic Theatre Cobalt, and I've completed accessibility and equity training (AccessWorks, Disability Screen Office, U of T's Advanced Equity &amp; Inclusivity training) so that a barrier-free venue also feels barrier-free at the box office window, not just on the accessibility plan.</p>
+      `
+    },
+    {
+      id: 'large-festival',
+      keywords: ['large-scale festival','film festival','big festival','major festival','high volume event','large event'],
+      response: `
+        <p>A festival built around massive audiences and a mission to change how people experience storytelling is a scale I'm built for.</p>
+        <p>I'm a Cinema Studies specialist who has also run live, high-pressure events: I coordinated audience and VIP logistics for a live national broadcast at the Junos, and I currently manage box office operations and marketing campaigns reaching 60,000+ people. I know how to keep a line moving, a volunteer team calm, and a guest experience warm when thousands of people are trying to get through a door at once.</p>
+      `
+    },
+    {
+      id: 'family-theatre',
+      keywords: ['family theatre','neighbourhood theatre','family-friendly','community hub','family-focused'],
+      response: `
+        <p>An accessible, family-friendly venue anchoring the arts in its neighbourhood is close to how I already think about front-of-house work. At Classic Theatre Cobalt I manage the box office and the café-adjacent hospitality side of the operation at the same time, which is exactly the kind of multi-purpose, neighbourhood-first experience a community hub offers its patrons.</p>
+        <p>I also spent two years directing and producing youth theatre for ages 5 to 18, so all-ages and family programming isn't new territory for me — it's where I started.</p>
+      `
+    },
+    {
+      id: 'commercial-theatre',
+      keywords: ['commercial theatre','large theatre company','subscription season','multiple theatres','commercial operation'],
+      response: `
+        <p>A large commercial theatre operation running multiple venues and a subscription season at real volume calls for real systems, not improvisation.</p>
+        <p>I already administer ticketing and CRM platforms (Arts People/Neon One, Zeffy), manage patron accounts and reconciliation, and have overseen budgets up to $60,000. I'd bring that same operational discipline to a subscriber base and box office running at scale, without losing the individual patron relationships that got me into this work in the first place.</p>
+      `
+    },
+    {
+      id: 'civic-theatre',
+      keywords: ['civic space','youth training','train artists','emerging artists','civic theatre','training-focused'],
+      response: `
+        <p>A theatre built around training the next generation of artists and creating a year-round civic space for its city maps closely onto my own background.</p>
+        <p>I've directed and produced youth theatre for ages 5 to 18 (<i>The Lion King</i>, <i>Mulan</i>, <i>13 the Musical</i>, and more), led a 15+ person volunteer team as an Executive Producer, and completed the accessibility and sustainability training a public-facing civic space needs its front-line staff to have.</p>
+      `
+    },
+    {
+      id: 'fun',
+      keywords: ['fun fact','hobby','personality','tell me about yourself','who are you','interesting'],
+      response: `
+        <p>Fun fact: I can still remember the drink orders of regulars from a job I left years ago — apparently that's just how my brain is wired, and it turns out it's a great skill at a box office window too.</p>
+        <p>Outside of arts admin, I'm a working stage manager and former musical theatre director — I've directed productions of <i>The Little Mermaid</i>, <i>The Lion King</i>, and <i>13 the Musical</i>, among others, for casts as young as five years old.</p>
+      `
+    }
+  ];
+
+  const fallback = `
+    <p>That one's outside my script for now — but try one of the ticket stubs below, or ask me about my target roles, key projects, skills, or why I'd be a good fit for an arts organization.</p>
+    <p>Or just email me directly: <b>nightingalesonny@gmail.com</b>.</p>
+  `;
+
+  function matchIntent(text){
+    const t = text.toLowerCase();
+    let best = null, bestScore = 0;
+    intents.forEach(intent => {
+      let score = 0;
+      intent.keywords.forEach(k => { if(t.includes(k)) score++; });
+      if(score > bestScore){ bestScore = score; best = intent; }
+    });
+    return best ? best.response : fallback;
+  }
+
+  function addMessage(sender, html, who){
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + sender;
+    wrap.innerHTML = `<div class="who mono">${who}</div><div class="bubble">${html}</div>`;
+    chatLog.appendChild(wrap);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  function addTyping(){
+    const wrap = document.createElement('div');
+    wrap.className = 'msg bot';
+    wrap.id = 'typingRow';
+    wrap.innerHTML = `<div class="who mono">Sonny — front of house</div><div class="typing"><span></span><span></span><span></span></div>`;
+    chatLog.appendChild(wrap);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  function removeTyping(){
+    const el = document.getElementById('typingRow');
+    if(el) el.remove();
+  }
+
+  function handleQuestion(text){
+    if(!text.trim()) return;
+    addMessage('user', escapeHtml(text), 'You');
+    input.value = '';
+    addTyping();
+    const delay = 500 + Math.random() * 500;
+    setTimeout(() => {
+      removeTyping();
+      const html = matchIntent(text);
+      addMessage('bot', html, 'Sonny — front of house');
+    }, delay);
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    handleQuestion(input.value);
+  });
+
+  chips.addEventListener('click', function(e){
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    handleQuestion(chip.getAttribute('data-q'));
+  });
+
+  chipsCompanies.addEventListener('click', function(e){
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    handleQuestion(chip.getAttribute('data-q'));
+  });
+
+  chipsTech.addEventListener('click', function(e){
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    handleQuestion(chip.getAttribute('data-q'));
+  });
+
+})();
+</script>
+</body>
+</html>
